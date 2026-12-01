@@ -67,6 +67,7 @@ export default function TicketPage() {
 
   const { ticket, comments, history } = data
   const role = user!.role
+  const isOthersTicket = role === 'Technician' && ticket.assignedToId !== user!.id
   const canWriteInternal = role !== 'Employee'
   const isFinal = ticket.status === 'Closed' || ticket.status === 'Cancelled'
 
@@ -133,7 +134,7 @@ export default function TicketPage() {
         </div>
 
         <div className="stack">
-          <TicketActions ticket={ticket} role={role} onChanged={reload} />
+          {!isOthersTicket && <TicketActions ticket={ticket} role={role} onChanged={reload} />}
           {role === 'Admin' && canAssign(ticket) && <AssignForm ticket={ticket} onChanged={reload} />}
 
           <section className="panel">

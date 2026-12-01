@@ -21,7 +21,7 @@ export default function DashboardPage() {
         if (!ignore) setError(err instanceof ApiError ? err.message : 'Cannot reach the server.')
       })
     return () => { ignore = true }
-  })
+  }, [])
 
   return (
     <>

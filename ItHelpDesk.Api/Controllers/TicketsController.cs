@@ -47,7 +47,6 @@ namespace ItHelpDesk.Api.Controllers
         {
             string? createdById = null;
             if (User.IsInRole(ItHelpDeskRoles.Employee)) { createdById = CurrentUserId(); }
-            if (User.IsInRole(ItHelpDeskRoles.Technician)) { assignedToId = CurrentUserId(); }
 
             var tickets = await _ticketsRepository.GetFiltered(createdById, assignedToId, status, priority,
                                                                categoryId, overdue, searchParameters);
@@ -172,6 +171,9 @@ namespace ItHelpDesk.Api.Controllers
         {
             var ticket = await _ticketsRepository.Get(ticketId);
             if (ticket == null || !CanAccess(ticket)) return NotFound();
+
+            if (CurrentRole() == ItHelpDeskRoles.Technician && ticket.AssignedToId != CurrentUserId())
+                return Problem(detail: "Only the assigned technician can change this ticket.", statusCode: 403);
 
             var from = ticket.Status;
             var to = dto.Status!.Value;

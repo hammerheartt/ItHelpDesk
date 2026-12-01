@@ -49,9 +49,8 @@ namespace ItHelpDesk.Api.Services
         public static readonly TicketStatus[] FinalStatuses = { TicketStatus.Closed, TicketStatus.Cancelled };
         public static bool CanView(Ticket ticket, string userId, string role) => role switch
         {
-            ItHelpDeskRoles.Admin => true,
+            ItHelpDeskRoles.Admin or ItHelpDeskRoles.Technician => true,
             ItHelpDeskRoles.Employee => ticket.CreatedById == userId,
-            ItHelpDeskRoles.Technician => ticket.AssignedToId == userId,
             _ => false
         };
     }

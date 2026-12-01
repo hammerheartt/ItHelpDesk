@@ -21,6 +21,7 @@ type ListState = {
 export default function TicketsPage() {
   const { user } = useAuth()
   const role = user!.role
+  const isOthersTicket = role === 'Technician' && ticket.assignedToId !== user!.id
   const [searchParams, setSearchParams] = useSearchParams()
   const [list, setList] = useState<ListState | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
@@ -70,9 +71,8 @@ export default function TicketsPage() {
     setSearchParams(next)
   }
 
-  const title = role === 'Employee' ? 'My tickets' : role === 'Technician' ? 'Assigned to me' : 'All tickets'
+  const title = role === 'Employee' ? 'My tickets' : 'All tickets'
   const showCreatedBy = role !== 'Employee'
-  const showAssignedTo = role !== 'Technician'
 
   return (
     <>
@@ -82,6 +82,16 @@ export default function TicketsPage() {
       </div>
 
       <div className="filters">
+        {role === 'Technician' && (
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={searchParams.get('assignedToId') === user!.id}
+              onChange={e => setFilter('assignedToId', e.target.checked ? user!.id : '')}
+            />
+            Assigned to me
+          </label>
+        )}
         <select value={searchParams.get('status') ?? ''} onChange={e => setFilter('status', e.target.value)}>
           <option value="">All statuses</option>
           {TICKET_STATUSES.map(s => <option key={s} value={s}>{statusLabel(s)}</option>)}
@@ -126,7 +136,7 @@ export default function TicketsPage() {
             <th>Priority</th>
             <th>Category</th>
             {showCreatedBy && <th>Created by</th>}
-            {showAssignedTo && <th>Assigned to</th>}
+            <th>Assigned to</th>
             <th>Created</th>
             <th>Due</th>
             </tr>
@@ -140,7 +150,7 @@ export default function TicketsPage() {
                 <td>{t.priority ?? '–'}</td>
                 <td>{t.categoryName}</td>
                 {showCreatedBy && <td>{t.createdByName}</td>}
-                {showAssignedTo && <td>{t.assignedToName ?? '–'}</td>}
+                <td>{t.assignedToName ?? '–'}</td>
                 <td>{formatDate(t.createdAt)}</td>
                 <td className={t.isOverdue ? 'overdue' : ''}>{t.dueAt ? formatDate(t.dueAt) : '–'}</td>
             </tr>
